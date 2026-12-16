@@ -1,0 +1,9 @@
+{
+  "productName": "HexForge Fork",
+  "identifier": "local.hexforge.fork",
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "macOS": { "signingIdentity": "-" }
+  },
+  "plugins": { "updater": { "endpoints": [] } }
+}
