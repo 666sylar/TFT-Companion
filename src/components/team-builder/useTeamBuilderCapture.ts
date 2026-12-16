@@ -136,7 +136,8 @@ export function useTeamBuilderCapture({
       const { invoke } = await import("@tauri-apps/api/core");
       const payload = await invoke<BoardOcrPayload>("capture_tft_board_ocr", {
         imagePath: null,
-        lang: locale,
+        // Screen OCR reads only English and Vietnamese; any other value means Vietnamese there.
+        lang: locale === "vi" ? "vi" : "en",
       });
       if (gen !== captureGenRef.current) return;
 

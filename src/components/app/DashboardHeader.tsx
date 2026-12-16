@@ -1,7 +1,7 @@
 import { isTeamBuilderEnabled } from "../../config/features";
 import type { ThemeMode } from "../../hooks/useTheme";
 import type { TftConnectionState } from "../../hooks/useTftWatcher";
-import { useI18n } from "../../i18n";
+import { useI18n, type Locale } from "../../i18n";
 import { IconGrid, IconMonitor, IconMoon, IconProfile, IconRankings, IconSettings, IconSun } from "../icons";
 import { CoffeeModal } from "./CoffeeModal";
 import { handleTabKeyDown } from "./handleTabKeyDown";
@@ -92,11 +92,12 @@ export function DashboardHeader({
           aria-label={t("settings.language")}
           className="hex-lang-select"
           value={locale}
-          onChange={(e) => setLocale(e.target.value === "vi" ? "vi" : "en")}
+          onChange={(e) => setLocale(e.target.value as Locale)}
           title={t("settings.language")}
         >
           <option value="vi" title="Tiếng Việt">VI</option>
           <option value="en" title="English">EN</option>
+          <option value="ru" title="Русский">RU</option>
         </select>
       </div>
     </header>

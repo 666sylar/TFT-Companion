@@ -9,15 +9,35 @@ import {
 } from "react";
 import vi from "./locales/vi.json";
 import en from "./locales/en.json";
+import ru from "./locales/ru.json";
 
-export type Locale = "vi" | "en";
+export type Locale = "vi" | "en" | "ru";
 
 const STORAGE_KEY = "hexforge_locale";
 
 const DICT: Record<Locale, Record<string, string>> = {
   vi,
   en,
+  ru,
 };
+
+function isLocale(value: unknown): value is Locale {
+  return value === "vi" || value === "en" || value === "ru";
+}
+
+/**
+ * Augment or item name in the UI language. The local database only has English and Vietnamese,
+ * so the Russian name comes from the downloaded game data.
+ */
+export function gameName(
+  locale: Locale,
+  names: { name_en?: string | null; name_vi?: string | null },
+  ruName?: string
+): string {
+  const { name_en: enName, name_vi: viName } = names;
+  if (locale === "vi") return viName || enName || "";
+  return (locale === "ru" && ruName) || enName || viName || "";
+}
 
 type TranslateVars = Record<string, string | number>;
 
@@ -34,8 +54,8 @@ interface I18nContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
   t: (key: string, vars?: TranslateVars) => string;
-  /** Inline pair for text not in the locale JSON: Vietnamese first, English second. */
-  tx: (vi: string, en: string) => string;
+  /** Inline pair for text not in the locale JSON: Vietnamese, English, Russian. */
+  tx: (vi: string, en: string, ru: string) => string;
 }
 
 const I18nContext = createContext<I18nContextValue>({
@@ -59,19 +79,18 @@ export function tNow(key: string, vars?: TranslateVars): string {
  * during render of a component that uses `useI18n()` (it re-renders on a language change)
  * and include `locale` in any useMemo deps that capture its result.
  */
-export function txNow(vi: string, en: string): string {
-  return resolveLocale() === "vi" ? vi : en;
+export function txNow(vi: string, en: string, ru: string): string {
+  return { vi, en, ru }[resolveLocale()];
 }
 
-/** Vietnamese when the OS/WebView prefers it, otherwise English. */
+/** Vietnamese or Russian when the OS/WebView prefers it, otherwise English. */
 export function detectSystemLocale(): Locale {
   try {
     const prefs =
       navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const tag of prefs) {
       const base = tag?.toLowerCase().split(/[-_]/)[0];
-      if (base === "vi") return "vi";
-      if (base === "en") return "en";
+      if (isLocale(base)) return base;
     }
   } catch {
     // ignore
@@ -83,7 +102,7 @@ export function detectSystemLocale(): Locale {
 export function resolveLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "vi" || saved === "en") return saved;
+    if (isLocale(saved)) return saved;
   } catch {
     // ignore
   }
@@ -105,7 +124,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Keep Dashboard and Overlay WebViews in sync when language changes in either window
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && (e.newValue === "vi" || e.newValue === "en")) {
+      if (e.key === STORAGE_KEY && isLocale(e.newValue)) {
         setLocaleState(e.newValue);
       }
     };
@@ -124,7 +143,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 
   const tx = useCallback(
-    (viText: string, enText: string) => (locale === "vi" ? viText : enText),
+    (viText: string, enText: string, ruText: string) =>
+      ({ vi: viText, en: enText, ru: ruText })[locale],
     [locale]
   );
 

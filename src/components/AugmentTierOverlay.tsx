@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { choiceMatch } from "./meta-comps/guideUtils";
 import { cleanToken, hexAssetUrl, useDDragonAssets, type MetaComp } from "./meta-comps/metaCompsUtils";
 import { IconPin } from "./icons";
-import { useI18n, type Locale } from "../i18n";
+import { gameName, useI18n, type Locale } from "../i18n";
 import { CHAMPION_COST_COLORS, META_TIER_COLORS } from "../styles/colorTokens";
 
 export interface DetectedAugmentSlot {
@@ -51,7 +51,8 @@ function cardLabel(
   slot: DetectedAugmentSlot,
   t: (k: string) => string,
   locale: Locale,
-  kind: AugmentScanPayload["kind"]
+  kind: AugmentScanPayload["kind"],
+  ruName?: string
 ): { main: string; sub: string } {
   if (kind === "item") {
     const category = slot.category || t("items.colItem");
@@ -71,8 +72,7 @@ function cardLabel(
   if (slot.category === "Item") return { main: t("augment.item"), sub };
   if (slot.category === "Trait") return { main: t("augment.trait"), sub };
   if (slot.tier === "?" && (slot.name_vi || slot.name_en)) {
-    const name = locale === "vi" ? slot.name_vi || slot.name_en : slot.name_en || slot.name_vi;
-    return { main: name, sub: t("augment.detected") };
+    return { main: gameName(locale, slot, ruName), sub: t("augment.detected") };
   }
   return { main: t("augment.flex"), sub };
 }
@@ -136,7 +136,7 @@ export function AugmentTierOverlay({ comp }: { comp?: MetaComp }) {
 
   const renderCard = (slot: DetectedAugmentSlot) => {
     const style = TIER_COLORS[slot.tier] ?? TIER_COLORS["?"];
-    const play = cardLabel(slot, t, locale, scan.kind);
+    const play = cardLabel(slot, t, locale, scan.kind, assets?.augments[slot.matched_api_name ?? ""]?.name);
     const units = slot.popular_units ?? [];
     const id = slot.matched_api_name;
     const match = comp && id && choiceMatch(comp, id, scan.kind ?? "augment", assets?.augments[id]?.traits ?? []);

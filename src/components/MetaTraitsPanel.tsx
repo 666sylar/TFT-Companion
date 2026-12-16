@@ -215,7 +215,7 @@ export function MetaTraitsPanel() {
           className="hex-filter-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          aria-label={tx("Sắp xếp tộc hệ", "Sort traits")}
+          aria-label={tx("Sắp xếp tộc hệ", "Sort traits", "Сортировка особенностей")}
         >
           <option value="avg">{t("traits.sortAvg")}</option>
           <option value="top4">{t("traits.sortTop4")}</option>
@@ -239,7 +239,8 @@ export function MetaTraitsPanel() {
           error={t("traits.loadFailed")}
           empty={rows.length ? t("traits.noMatches") : tx(
             "Chưa có thống kê tộc hệ. Bấm Làm mới để thử lại.",
-            "Trait stats are unavailable. Refresh to try again."
+            "Trait stats are unavailable. Refresh to try again.",
+            "Статистика особенностей недоступна. Нажмите «Обновить», чтобы попробовать снова."
           )}
           onReset={rows.length ? resetFilters : undefined}
         />

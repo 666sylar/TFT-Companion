@@ -275,7 +275,7 @@ export function MetaItemsPanel({
                                   badgeColor: borderColor,
                                   icon: portraitUrl,
                                   tags: meta?.traits,
-                                  description: tx(`Tướng phù hợp với ${displayName}`, `Best holder for ${displayName}`),
+                                  description: tx(`Tướng phù hợp với ${displayName}`, `Best holder for ${displayName}`, `Лучший владелец для: ${displayName}`),
                                   ability: assets?.abilities[uId],
                                 }}
                               >

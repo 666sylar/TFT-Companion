@@ -90,7 +90,7 @@ export function MetaCompsPanel({
       const displayName = compName(c, assets);
       const levelling = c.levelling
         .replace(/^lvl (\d+)$/i, (_, n) => t("comps.detail.lvlShort", { n }))
-        .replace(/^standard$/i, tx("Tiêu chuẩn", "Standard"));
+        .replace(/^standard$/i, tx("Tiêu chuẩn", "Standard", "Стандарт"));
       const parts = [displayName, c.name, c.levelling, levelling].map(normalizeViSearch);
       for (const rawT of c.traits) {
         const baseId = rawT.lastIndexOf("_") > 0 ? rawT.slice(0, rawT.lastIndexOf("_")) : rawT;
@@ -191,7 +191,7 @@ export function MetaCompsPanel({
             <option value="FAST8">Fast 8</option>
             <option value="FAST9">Fast 9</option>
             <option value="REROLL">{t("comps.playstyleReroll")}</option>
-            <option value="STANDARD">{tx("Tiêu chuẩn", "Standard")}</option>
+            <option value="STANDARD">{tx("Tiêu chuẩn", "Standard", "Стандарт")}</option>
           </select>
 
           <button

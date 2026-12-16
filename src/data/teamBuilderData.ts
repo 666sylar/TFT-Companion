@@ -391,8 +391,8 @@ export function loadTeamBuilderDataset(): Promise<TeamBuilderDataset> {
       const { tier, score } = stat ? avgPlaceToTier(stat.avgPlace, percentiles) : costFallbackTier(cost);
 
       let displayName = ddChamp.name || lu?.name || apiName;
-      if (apiName === "DA_AkaliKDA19") displayName = "Akali (K/DA)";
-      if (apiName === "DA_Akali_TrueDamage19") displayName = "Akali (True Damage)";
+      if (apiName === "DA_AkaliKDA19") displayName = `${displayName} (K/DA)`;
+      if (apiName === "DA_Akali_TrueDamage19") displayName = `${displayName} (True Damage)`;
 
       const plannerCode = lu?.code ? String(lu.code).toLowerCase().padStart(3, "0") : "";
       const imgFile = ddChamp?.image?.full ?? "";

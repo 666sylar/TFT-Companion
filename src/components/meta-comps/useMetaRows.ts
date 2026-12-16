@@ -74,7 +74,7 @@ export function useMetaRows<K extends keyof MetaRows>(section: K, limit?: number
     if (result?.errors?.length) {
       return {
         error: true,
-        text: tx("Một số dữ liệu chưa được cập nhật.", "Some data could not be updated."),
+        text: tx("Một số dữ liệu chưa được cập nhật.", "Some data could not be updated.", "Часть данных не удалось обновить."),
         detail: result.errors.join("\n"),
       };
     }

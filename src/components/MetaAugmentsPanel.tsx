@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { GameTooltip } from "./GameTooltip";
 import { useDraggable } from "../hooks/useDraggable";
-import { useI18n } from "../i18n";
+import { gameName, useI18n } from "../i18n";
 import { normalizeViSearch } from "../utils/vietnameseSearch";
 import { META_TIER_COLORS } from "../styles/colorTokens";
 import { MetaMessage, MetaPanelHeader } from "./meta-comps/MetaPanelHeader";
@@ -43,9 +43,9 @@ export function MetaAugmentsPanel({
   const indexedAugments = useMemo(() => {
     return augments.map((a) => ({
       aug: a,
-      searchText: `${normalizeViSearch(a.name_vi)} ${normalizeViSearch(a.name_en)} ${normalizeViSearch(a.api_name)}`,
+      searchText: `${normalizeViSearch(a.name_vi)} ${normalizeViSearch(a.name_en)} ${normalizeViSearch(a.api_name)} ${normalizeViSearch(assets?.augments[a.api_name]?.name ?? "")}`,
     }));
-  }, [augments]);
+  }, [augments, assets]);
 
   const grouped = useMemo(() => {
     const q = normalizeViSearch(search);
@@ -122,10 +122,9 @@ export function MetaAugmentsPanel({
                 </div>
                 <div className="hex-augment-tier-grid">
                   {group.items.map((aug) => {
-                    const primaryName =
-                      locale === "vi" ? aug.name_vi || aug.name_en : aug.name_en || aug.name_vi;
+                    const primaryName = gameName(locale, aug, assets?.augments[aug.api_name]?.name);
                     const secondaryName =
-                      locale === "vi" ? aug.name_en : aug.name_vi;
+                      locale === "en" ? aug.name_vi : aug.name_en;
                     const iconUrl = toCachedCdnUrl(aug.icon);
 
                     return (

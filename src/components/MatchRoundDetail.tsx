@@ -7,7 +7,8 @@ import {
 import { type ChartMode, MatchRoundChart } from "./round-detail/MatchRoundChart";
 import { MatchRoundDamagePanel } from "./round-detail/MatchRoundDamagePanel";
 import { IconChevronLeft, IconChevronRight } from "./icons";
-import { useI18n } from "../i18n";
+import { useDDragonAssets } from "./meta-comps/metaCompsUtils";
+import { gameName, useI18n } from "../i18n";
 import {
   augmentMatchKey,
   cleanAugmentToken,
@@ -50,6 +51,7 @@ export function MatchRoundDetail({
   confirmedAugments?: string[];
 }) {
   const { t, locale } = useI18n();
+  const assets = useDDragonAssets();
   const rounds = useMemo(
     () =>
       [...session.rounds].sort(
@@ -133,7 +135,11 @@ export function MatchRoundDetail({
         offered[0]?.rarity ||
         "Unknown";
       const pickedDisplayName =
-        (locale === "en" ? pickedNameEn || pickedNameVi : pickedNameVi || pickedNameEn) ||
+        gameName(
+          locale,
+          { name_en: pickedNameEn, name_vi: pickedNameVi },
+          assets?.augments[pickedApiName ?? ""]?.name
+        ) ||
         (pickedApiName ? cleanAugmentToken(pickedApiName) : null);
       const pickedIcon = resolveAugmentIconUrl(
         pickedOpt?.icon,
@@ -156,7 +162,7 @@ export function MatchRoundDetail({
     }
 
     return map;
-  }, [rounds, confirmedAugments, augmentIconMap, locale]);
+  }, [rounds, confirmedAugments, augmentIconMap, locale, assets]);
 
   // Persist Riot API reconciled picks once per (session, stage) into SQLite
   useEffect(() => {

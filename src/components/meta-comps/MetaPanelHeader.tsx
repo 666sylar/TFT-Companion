@@ -32,7 +32,7 @@ export function MetaPanelHeader({
   const { t, tx } = useI18n();
   const title = t(`${section}.title`);
   const placeholder = t(`${section}.searchPlaceholder`);
-  const meta = version ? tx("Phiên bản ", "Patch ") + version : count;
+  const meta = version ? tx("Phiên bản ", "Patch ", "Патч ") + version : count;
   const action = syncing ? t("action.syncing") : t(section === "comps" ? "action.syncMeta" : "action.refresh");
   const input = (
     <input
@@ -100,7 +100,8 @@ export function MetaMessage({ state, error, empty, onReset, overlay }: MessagePr
   const { t, tx } = useI18n();
   const message = state === "preview"
     ? tx("Mở ứng dụng HexForge trên máy tính để đồng bộ và xem bảng xếp hạng này. Bạn có thể xem Tộc hệ trong trình duyệt.",
-         "Open the HexForge desktop app to sync and view these rankings. Traits are available in the browser.")
+         "Open the HexForge desktop app to sync and view these rankings. Traits are available in the browser.",
+         "Откройте приложение HexForge на компьютере, чтобы обновить и посмотреть эти рейтинги. Особенности доступны и в браузере.")
     : state === "loading" ? t("meta.loading") : state === "error" ? error : empty;
   if (overlay) return <div className="hex-meta-empty" role="status">{message}</div>;
 

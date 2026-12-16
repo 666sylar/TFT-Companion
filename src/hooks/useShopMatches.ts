@@ -7,16 +7,19 @@ export function useShopMatches(units: string[], assets: DDragonAssets | null) {
   useEffect(() => {
     let alive = true;
     let timer: number | undefined;
-    const names = units.map((id) => ({
+    const targets = units.map((id) => ({
       id,
-      name: normalizeViSearch(assets?.champions[id]?.name ?? cleanToken(id)).replace(/ /g, ""),
+      // The English name too: the game client can run in another language than this app.
+      names: [assets?.champions[id]?.name ?? "", cleanToken(id)]
+        .map((name) => normalizeViSearch(name).replace(/ /g, ""))
+        .filter(Boolean),
     }));
     const clear = () => setMatches((last) => last.length ? [] : last);
     const listener = import("@tauri-apps/api/event")
       .then(({ listen }) => listen<string[]>("shop-visible", ({ payload }) => {
         if (!alive) return;
         window.clearTimeout(timer);
-        const hits = names.filter(({ name }) => payload.includes(name)).map(({ id }) => id);
+        const hits = targets.filter(({ names }) => names.some((name) => payload.includes(name))).map(({ id }) => id);
         setMatches((last) => last.length === hits.length && last.every((id, i) => id === hits[i]) ? last : hits);
         // A hidden window or ended game stops OCR ticks entirely.
         if (hits.length) timer = window.setTimeout(clear, 1800);
