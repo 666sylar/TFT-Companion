@@ -13,14 +13,12 @@ pub enum ApiMode {
     Proxy { proxy_base: String },
 }
 
-pub const DEFAULT_RIOT_PROXY_URL: &str = "https://hexforge-riot-proxy.hungkb16.workers.dev";
-
 impl ApiMode {
     /// Auto-detect mode from environment:
     /// 1. If `USE_MOCK=true` → Mock
     /// 2. If `RIOT_PROXY_URL` is set → Proxy
     /// 3. If `RGAPI_KEY` is set → Direct
-    /// 4. Otherwise → Default Cloudflare Worker Proxy (safe keyless prod fallback)
+    /// 4. Otherwise → Mock (keyless: live profile data comes from MetaTFT, no third-party proxy)
     pub fn from_env() -> Self {
         if std::env::var("USE_MOCK").unwrap_or_default() == "true" {
             return Self::Mock;
@@ -43,9 +41,7 @@ impl ApiMode {
                 return Self::Direct { api_key: key, region, platform };
             }
         }
-        Self::Proxy {
-            proxy_base: DEFAULT_RIOT_PROXY_URL.to_string(),
-        }
+        Self::Mock
     }
 }
 

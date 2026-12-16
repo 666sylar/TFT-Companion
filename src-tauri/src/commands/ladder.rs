@@ -287,6 +287,15 @@ pub async fn get_active_game_status(
         (puuid, state.api_mode.clone(), platform)
     };
 
+    // Keyless: the stub file always says "in game", so read the state from the local TFT.log.
+    if api_mode == crate::api::ApiMode::Mock {
+        return Ok(ActiveGameStatus {
+            in_game: crate::lobby::standalone_match_state() == Some(true),
+            game_id: None,
+            game_start_time: None,
+        });
+    }
+
     let client = RiotApiClient::new(api_mode);
     let result = client.get_active_game(&platform, &puuid).await
         .map_err(|e| format!("Active game check failed: {}", e))?;

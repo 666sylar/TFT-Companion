@@ -25,3 +25,13 @@ fn test_auto_detect_direct() {
         panic!("Expected Direct mode");
     }
 }
+
+
+#[test]
+fn test_no_key_and_no_proxy_never_uses_a_third_party_proxy() {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    for name in ["USE_MOCK", "RGAPI_KEY", "RIOT_PROXY_URL"] {
+        std::env::set_var(name, "");
+    }
+    assert_eq!(ApiMode::from_env(), ApiMode::Mock);
+}
