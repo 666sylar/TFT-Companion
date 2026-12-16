@@ -1,5 +1,5 @@
 {
-  "productName": "HexForge Fork",
+  "productName": "HexForge",
   "identifier": "local.hexforge.fork",
   "bundle": {
     "createUpdaterArtifacts": false,
