@@ -4,7 +4,6 @@ import { UpdateBadge, type UpdateInfo } from "../../hooks/useAppUpdater";
 import { OVERLAY_DRAG_EVENT, useDraggable } from "../../hooks/useDraggable";
 import { useI18n } from "../../i18n";
 import { AugmentTierOverlay } from "../AugmentTierOverlay";
-import { LobbyOverlayPanel } from "../LobbyOverlayPanel";
 import { MetaCompsPanel } from "../MetaCompsPanel";
 import { MetaItemsPanel } from "../MetaItemsPanel";
 import { PinnedComp } from "../meta-comps/PinnedComp";
@@ -12,8 +11,8 @@ import { useMetaRows } from "../meta-comps/useMetaRows";
 import { compKey, usePinnedCompKey } from "../meta-comps/compPin";
 import { PinnedWidget } from "../PinnedWidget";
 import { TeamBuilderPanel } from "../TeamBuilderPanel";
-import { IconGrid, IconHexagon, IconHome, IconSword, IconUsers } from "../icons";
-import { tauriInvoke, type FollowedProfile, type PlayerInfo } from "./appUtils";
+import { IconGrid, IconHexagon, IconHome, IconSword } from "../icons";
+import { tauriInvoke, type PlayerInfo } from "./appUtils";
 import { OverlayHint } from "./OverlayHint";
 import { OverlayRecordButton } from "./OverlayRecordButton";
 
@@ -21,7 +20,6 @@ const drawers = [
   { id: "comps", label: "nav.comps", Icon: IconGrid },
   { id: "builder", label: "nav.builder", Icon: IconHexagon },
   { id: "items", label: "nav.items", Icon: IconSword },
-  { id: "lobby", label: "lobby.title", Icon: IconUsers },
 ] as const;
 
 type Drawer = (typeof drawers)[number]["id"] | "guide";
@@ -29,7 +27,6 @@ type Drawer = (typeof drawers)[number]["id"] | "guide";
 interface OverlayViewProps {
   inTauri: boolean;
   player: PlayerInfo | null;
-  followedProfile: FollowedProfile | null;
   pinned: boolean;
   pinnedRank: string;
   pinnedInGame: boolean;
@@ -41,7 +38,6 @@ interface OverlayViewProps {
 export function OverlayView({
   inTauri,
   player,
-  followedProfile,
   pinned,
   pinnedRank,
   pinnedInGame,
@@ -291,9 +287,6 @@ export function OverlayView({
         <TeamBuilderPanel overlayMode onClose={closeDrawer} />
       )}
       {drawer === "items" && <MetaItemsPanel overlayMode onClose={closeDrawer} />}
-      {drawer === "lobby" && (
-        <LobbyOverlayPanel platform={followedProfile?.platform} onClose={closeDrawer} />
-      )}
 
       {pinned && player && (
         <PinnedWidget

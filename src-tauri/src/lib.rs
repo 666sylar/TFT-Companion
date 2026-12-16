@@ -423,7 +423,6 @@ pub fn run() {
             commands::get_followed_profile,
             commands::follow_profile,
             commands::unfollow_profile,
-            commands::get_lobby_players,
             commands::get_api_mode,
             commands::get_db_path,
             commands::get_active_player,

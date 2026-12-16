@@ -4,10 +4,10 @@ use std::time::{Duration, Instant};
 use tauri::State;
 
 use crate::api::RiotApiClient;
-use crate::{db, AppState};
+use crate::AppState;
 use super::{
     current_platform, parse_rating_text, shared_http_client, tier_rank_to_numeric,
-    ActiveGameStatus, FollowedProfile, ServerCutoffs, FOLLOWED_PROFILE_KEY,
+    ActiveGameStatus, ServerCutoffs,
 };
 
 static CUTOFFS_CACHE: OnceLock<Mutex<HashMap<String, (Instant, i64, i64)>>> = OnceLock::new();
@@ -321,51 +321,5 @@ pub async fn get_active_game_status(
 #[tauri::command]
 pub async fn detect_client_player() -> Result<Option<crate::lobby::LocalClientPlayer>, String> {
     Ok(crate::lobby::detect_lcu_current_player().await)
-}
-
-/// ── IN-GAME LOBBY SCOUT OVERLAY ──────────────────────────
-
-#[tauri::command]
-pub async fn get_lobby_players(
-    state: State<'_, AppState>,
-    platform: Option<String>,
-    force: Option<bool>,
-) -> Result<crate::lobby::LobbyScoutResult, String> {
-    let fallback_platform = platform
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| {
-            // Prefer followed profile platform, then active_platform
-            if let Ok(conn) = state.db.lock() {
-                if let Some(raw) = db::get_setting(&conn, FOLLOWED_PROFILE_KEY) {
-                    if let Ok(fp) = serde_json::from_str::<FollowedProfile>(&raw) {
-                        if !fp.platform.is_empty() {
-                            return fp.platform;
-                        }
-                    }
-                }
-            }
-            current_platform(&state)
-        });
-
-    let self_riot_id = state
-        .active_player_info
-        .lock()
-        .ok()
-        .and_then(|g| g.clone())
-        .map(|p| format!("{}#{}", p.game_name, p.tag_line))
-        .or_else(|| {
-            state.db.lock().ok().and_then(|conn| {
-                db::get_setting(&conn, FOLLOWED_PROFILE_KEY)
-                    .and_then(|raw| serde_json::from_str::<FollowedProfile>(&raw).ok())
-                    .map(|fp| format!("{}#{}", fp.game_name, fp.tag_line))
-            })
-        });
-
-    Ok(crate::lobby::scout_current_lobby(
-        &fallback_platform,
-        self_riot_id.as_deref(),
-        force.unwrap_or(false),
-    )
-    .await)
 }
 

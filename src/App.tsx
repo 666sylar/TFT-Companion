@@ -331,7 +331,6 @@ function App() {
       <OverlayView
         inTauri={inTauri}
         player={player}
-        followedProfile={followedProfile}
         pinned={pinned}
         pinnedRank={pinnedRank}
         pinnedInGame={pinnedInGame}
