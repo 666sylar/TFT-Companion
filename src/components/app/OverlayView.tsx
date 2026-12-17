@@ -6,7 +6,10 @@ import { useI18n } from "../../i18n";
 import { AugmentTierOverlay } from "../AugmentTierOverlay";
 import { MetaCompsPanel } from "../MetaCompsPanel";
 import { MetaItemsPanel } from "../MetaItemsPanel";
-import { PinnedComp } from "../meta-comps/PinnedComp";
+import { PinnedComp, SHOP_MARKERS_KEY } from "../meta-comps/PinnedComp";
+import { ShopMarkers } from "../meta-comps/ShopMarkers";
+import { useDDragonAssets } from "../meta-comps/metaCompsUtils";
+import { usePreference } from "../../hooks/usePreference";
 import { useMetaRows } from "../meta-comps/useMetaRows";
 import { compKey, usePinnedCompKey } from "../meta-comps/compPin";
 import { PinnedWidget } from "../PinnedWidget";
@@ -15,6 +18,7 @@ import { IconGrid, IconHexagon, IconHome, IconSword } from "../icons";
 import { tauriInvoke, type PlayerInfo } from "./appUtils";
 import { OverlayHint } from "./OverlayHint";
 import { OverlayRecordButton } from "./OverlayRecordButton";
+import { HudTips, INGAME_GUIDE_KEY } from "./HudTips";
 
 const drawers = [
   { id: "comps", label: "nav.comps", Icon: IconGrid },
@@ -49,6 +53,10 @@ export function OverlayView({
   const pinnedCompKey = usePinnedCompKey();
   const { rows, loadState } = useMetaRows("comps", 100, !!pinnedCompKey);
   const pinnedComp = rows.find((row) => compKey(row) === pinnedCompKey);
+  const [shopMarkersPref] = usePreference(SHOP_MARKERS_KEY);
+  const [ingameGuide] = usePreference(INGAME_GUIDE_KEY);
+  const shopMarkers = ingameGuide && shopMarkersPref;
+  const assets = useDDragonAssets();
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const activeTrigger = useRef<HTMLButtonElement>(null);
   const builderEnabled = isTeamBuilderEnabled();
@@ -270,6 +278,8 @@ export function OverlayView({
       </div>
 
       <AugmentTierOverlay comp={pinnedComp} />
+      {inTauri && pinnedComp && shopMarkers && <ShopMarkers comp={pinnedComp} assets={assets} />}
+      <HudTips comp={pinnedComp} />
       {pinnedCompKey && loadState !== "loading" && (
         <PinnedComp
           key={pinnedCompKey}
