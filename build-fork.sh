@@ -11,6 +11,7 @@ fi
 APP="$ROOT/src-tauri/target/release/bundle/macos/HexForge.app"
 DEST="/Applications/HexForge.app"
 SIGN_ID="HexForge Fork Local Signing"
+KEYCHAIN="$HOME/Library/Keychains/hexforge-signing.keychain-db"
 
 npm ci --no-fund --no-audit
 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib -- --test-threads=1
@@ -18,9 +19,19 @@ npm run tauri -- build --bundles app --config src-tauri/tauri.fork.conf.json -- 
 
 # Sign with a fixed local certificate. macOS ties the Screen Recording permission to it, so the
 # permission survives rebuilds (an ad-hoc signature changes with every build).
-if ! security find-certificate -c "$SIGN_ID" >/dev/null 2>&1; then
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
+# The key has its own password-protected keychain, locked except while signing: otherwise any
+# program could sign itself as HexForge and inherit that permission.
+TMP="$(mktemp -d)"
+cleanup() {
+  rm -rf "$TMP"
+  [ ! -f "$KEYCHAIN" ] || security lock-keychain "$KEYCHAIN"
+}
+trap cleanup EXIT
+if [ ! -f "$KEYCHAIN" ]; then
+  echo "Choose a password for the signing keychain in the macOS dialog."
+  security create-keychain -P "$KEYCHAIN"
+fi
+if ! security find-certificate -c "$SIGN_ID" "$KEYCHAIN" >/dev/null 2>&1; then
   P12_PASS="$(uuidgen)"
   /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config /dev/stdin \
     -keyout "$TMP/key.pem" -out "$TMP/cert.pem" <<CONF
@@ -37,9 +48,13 @@ extendedKeyUsage = critical,codeSigning
 CONF
   /usr/bin/openssl pkcs12 -export -inkey "$TMP/key.pem" -in "$TMP/cert.pem" \
     -name "$SIGN_ID" -passout "pass:$P12_PASS" -out "$TMP/id.p12"
-  security import "$TMP/id.p12" -P "$P12_PASS" -T /usr/bin/codesign
+  security import "$TMP/id.p12" -k "$KEYCHAIN" -P "$P12_PASS" -x -T /usr/bin/codesign
+  security lock-keychain "$KEYCHAIN"
 fi
-codesign --force --sign "$SIGN_ID" --preserve-metadata=identifier,entitlements,flags "$APP"
+echo "Enter the signing keychain password in the macOS dialog."
+codesign --force --sign "$SIGN_ID" --keychain "$KEYCHAIN" \
+  --preserve-metadata=identifier,entitlements,flags "$APP"
+security lock-keychain "$KEYCHAIN"
 codesign --verify --deep --strict "$APP"
 
 if pgrep -f "$DEST/Contents/MacOS/" >/dev/null; then
